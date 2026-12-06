@@ -1,0 +1,50 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "flashtube.quiz-dash",
+	"name": "Quiz Dash",
+	"version": "v1.0.0",
+	"developer": "FlashTube",
+	"description": "Des questions de ton cours (CCS) apparaissent pendant les niveaux : bonne reponse = tu continues, mauvaise = tu recommences.",
+	"settings": {
+		"enabled": {
+			"type": "bool",
+			"default": true,
+			"name": "Activer les questions",
+			"description": "Pose des questions du cours pendant les niveaux."
+		},
+		"interval": {
+			"type": "int",
+			"default": 25,
+			"min": 5,
+			"max": 50,
+			"name": "Question tous les ... %",
+			"description": "Une question est posee chaque fois que tu avances de ce pourcentage dans le niveau (25 = a 25 %, 50 % et 75 %)."
+		},
+		"deck": {
+			"type": "int",
+			"default": 0,
+			"min": 0,
+			"max": 16,
+			"name": "Cours (0 = tous)",
+			"description": "0 = tous les cours. 1 Electromagnetisme, 2 Thermodynamique, 3 Cinematique, 4 Isometries, 5 Plusieurs variables, 6 Reduction, 7 Series numeriques, 8 Thermochimie, 9 Ondes, 10 Optique ondulatoire, 11 Fonctions reelles, 12 Integrales, 13 Series de Fourier, 14 Variables aleatoires, 15 Prehilbertiens, 16 Series entieres."
+		},
+		"practice": {
+			"type": "bool",
+			"default": false,
+			"name": "Aussi en mode entrainement",
+			"description": "Pose aussi des questions en mode entrainement (practice)."
+		},
+		"wrong-restart": {
+			"type": "bool",
+			"default": true,
+			"name": "Mauvaise reponse = recommencer",
+			"description": "Si active, une mauvaise reponse fait recommencer le niveau (comme un crash). Sinon tu continues apres avoir lu la correction."
+		}
+	}
+}
