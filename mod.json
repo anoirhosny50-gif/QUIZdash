@@ -8,9 +8,9 @@
 	},
 	"id": "flashtube.quiz-dash",
 	"name": "Quiz Dash",
-	"version": "v1.1.0",
+	"version": "v2.0.0",
 	"developer": "FlashTube",
-	"description": "Des questions de ton cours (CCS) apparaissent pendant les niveaux : bonne reponse = tu continues, mauvaise = tu recommences.",
+	"description": "Le systeme d'etude FlashTube dans Geometry Dash : questions de ton cours pendant les niveaux, choix des cours, repetition espacee, concours blanc.",
 	"settings": {
 		"enabled": {
 			"type": "bool",
@@ -42,14 +42,6 @@
 			"name": "Mode 1 : une question toutes les ... morts",
 			"description": "Utilise seulement si 'Moment des questions' = 1."
 		},
-		"deck": {
-			"type": "int",
-			"default": 0,
-			"min": 0,
-			"max": 16,
-			"name": "Cours (0 = tous)",
-			"description": "0 = tous les cours. 1 Electromagnetisme, 2 Thermodynamique, 3 Cinematique, 4 Isometries, 5 Plusieurs variables, 6 Reduction, 7 Series numeriques, 8 Thermochimie, 9 Ondes, 10 Optique ondulatoire, 11 Fonctions reelles, 12 Integrales, 13 Series de Fourier, 14 Variables aleatoires, 15 Prehilbertiens, 16 Series entieres."
-		},
 		"practice": {
 			"type": "bool",
 			"default": false,
@@ -61,6 +53,132 @@
 			"default": true,
 			"name": "Mauvaise reponse = recommencer",
 			"description": "Si active, une mauvaise reponse fait recommencer le niveau (comme un crash). Sinon tu continues apres avoir lu la correction."
+		},
+		"unsure-button": {
+			"type": "bool",
+			"default": true,
+			"name": "Bouton 'Pas sur(e)'",
+			"description": "Si tu coches 'Pas sur(e)' avant de repondre, la question reviendra plus vite et tu vois la correction, meme si ta reponse est juste."
+		},
+		"show-correction": {
+			"type": "bool",
+			"default": true,
+			"name": "Correction eclair",
+			"description": "Apres une bonne reponse, un bandeau rappelle la reponse et le 'pourquoi' pendant 3,5 s."
+		},
+		"daily-goal": {
+			"type": "int",
+			"default": 20,
+			"min": 5,
+			"max": 200,
+			"name": "Objectif du jour (questions)",
+			"description": "Nombre de questions a faire par jour (affiche dans Revision)."
+		},
+		"exam-count": {
+			"type": "int",
+			"default": 20,
+			"min": 5,
+			"max": 40,
+			"name": "Concours blanc : nombre de questions",
+			"description": "Le concours blanc se lance depuis le bouton Revision du menu principal."
+		},
+		"exam-time": {
+			"type": "int",
+			"default": 30,
+			"min": 5,
+			"max": 120,
+			"name": "Concours blanc : secondes par question",
+			"description": "Temps ecoule = reponse fausse."
+		},
+		"deck-0": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Electromagnetisme (31 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-1": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Thermodynamique (56 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-2": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Cinematique (22 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-3": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Isometries (14 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-4": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Plusieurs Variables (12 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-5": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Reduction (22 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-7": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Thermochimie (30 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-8": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Physique des ondes (21 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-9": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Optique ondulatoire (22 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-10": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Fonctions reelles (17 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-11": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Integrales (4 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-12": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Series de Fourier (4 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-13": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Variables aleatoires discretes (12 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-14": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Prehilbertiens (19 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
+		},
+		"deck-15": {
+			"type": "bool",
+			"default": true,
+			"name": "Cours : Series entieres (5 q.)",
+			"description": "Decoche les cours que tu ne veux pas reviser. Si tout est decoche, tous les cours sont utilises."
 		}
 	}
 }
