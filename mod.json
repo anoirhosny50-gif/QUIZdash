@@ -8,7 +8,7 @@
 	},
 	"id": "flashtube.quiz-dash",
 	"name": "Quiz Dash",
-	"version": "v1.0.0",
+	"version": "v1.1.0",
 	"developer": "FlashTube",
 	"description": "Des questions de ton cours (CCS) apparaissent pendant les niveaux : bonne reponse = tu continues, mauvaise = tu recommences.",
 	"settings": {
@@ -18,6 +18,14 @@
 			"name": "Activer les questions",
 			"description": "Pose des questions du cours pendant les niveaux."
 		},
+		"mode": {
+			"type": "int",
+			"default": 0,
+			"min": 0,
+			"max": 1,
+			"name": "Moment des questions (0 ou 1)",
+			"description": "0 = pendant le niveau (avertissement 'Question !', pause a un moment calme, puis compte a rebours 3-2-1). 1 = apres une mort : la question arrive au debut d'un nouvel essai, sans jamais couper une partie."
+		},
 		"interval": {
 			"type": "int",
 			"default": 25,
@@ -25,6 +33,14 @@
 			"max": 50,
 			"name": "Question tous les ... %",
 			"description": "Une question est posee chaque fois que tu avances de ce pourcentage dans le niveau (25 = a 25 %, 50 % et 75 %)."
+		},
+		"deaths": {
+			"type": "int",
+			"default": 3,
+			"min": 1,
+			"max": 20,
+			"name": "Mode 1 : une question toutes les ... morts",
+			"description": "Utilise seulement si 'Moment des questions' = 1."
 		},
 		"deck": {
 			"type": "int",

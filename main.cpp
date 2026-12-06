@@ -149,42 +149,135 @@ public:
     }
 };
 
+/* ---------- compte a rebours avant de reprendre (on ne repart jamais d'un coup) ---------- */
+class QDCountdown : public CCNode {
+    float m_t = 0.f;
+    int m_shown = -1;
+    CCLabelBMFont* m_label = nullptr;
+    std::function<void()> m_done;
+public:
+    static QDCountdown* create(std::function<void()> done) {
+        auto r = new QDCountdown();
+        if (r && r->init()) {
+            r->autorelease();
+            r->m_done = std::move(done);
+            auto win = CCDirector::get()->getWinSize();
+            r->m_label = CCLabelBMFont::create("3", "bigFont.fnt");
+            r->m_label->setPosition(win / 2);
+            r->addChild(r->m_label);
+            r->setZOrder(1000);
+            r->scheduleUpdate();
+            return r;
+        }
+        CC_SAFE_DELETE(r);
+        return nullptr;
+    }
+    void update(float dt) override {
+        m_t += dt;
+        int n = 3 - (int)(m_t / 0.6f);
+        if (n != m_shown && n > 0) {
+            m_shown = n;
+            m_label->setString(std::to_string(n).c_str());
+            m_label->setScale(1.6f);
+            m_label->runAction(CCScaleTo::create(0.25f, 1.f));
+        }
+        if (m_t >= 1.8f) {
+            this->unscheduleUpdate();
+            auto done = m_done;
+            this->removeFromParentAndCleanup(true);
+            if (done) done();
+        }
+    }
+};
+
 /* ---------- accroche dans le niveau ---------- */
 class $modify(QuizPlayLayer, PlayLayer) {
     struct Fields {
         float next = -1.f;
         bool asking = false;
+        bool pending = false;      // une question arrive (avertissement affiche)
+        float pendingT = 0.f;
+        int resets = 0;            // essais depuis l'entree dans le niveau
+        bool askAfterDeath = false;
+        CCLabelBMFont* warn = nullptr;
     };
 
     float interval() {
         return (float)std::clamp<int64_t>(Mod::get()->getSettingValue<int64_t>("interval"), 5, 50);
+    }
+    bool afterDeathMode() { return Mod::get()->getSettingValue<int64_t>("mode") == 1; }
+
+    void hideWarn() {
+        auto f = m_fields.self();
+        if (f->warn) { f->warn->removeFromParentAndCleanup(true); f->warn = nullptr; }
     }
 
     void resetLevel() {
         PlayLayer::resetLevel();
         auto f = m_fields.self();
         f->asking = false;
+        f->pending = false;
+        this->hideWarn();
         float pct = this->getCurrentPercent();
         float iv = this->interval();
         /* en entrainement on repart d'un checkpoint : la prochaine porte est apres la position actuelle */
         f->next = (std::floor(pct / iv) + 1.f) * iv;
+        /* mode « apres une mort » : une question toutes les N tentatives, posee au debut de l'essai suivant */
+        f->resets++;
+        int every = (int)std::clamp<int64_t>(Mod::get()->getSettingValue<int64_t>("deaths"), 1, 20);
+        if (this->afterDeathMode() && f->resets > 1 && (f->resets - 1) % every == 0) f->askAfterDeath = true;
     }
 
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
         auto f = m_fields.self();
         if (f->asking) return;
-        if (!Mod::get()->getSettingValue<bool>("enabled")) return;
+        if (!Mod::get()->getSettingValue<bool>("enabled")) { this->hideWarn(); f->pending = false; return; }
         if (m_isPracticeMode && !Mod::get()->getSettingValue<bool>("practice")) return;
         if (m_levelEndAnimationStarted || m_hasCompletedLevel) return;
         if (!m_player1 || m_player1->m_isDead) return;
+        if (this->afterDeathMode()) {
+            if (f->askAfterDeath) { f->askAfterDeath = false; this->askQuestion(); }
+            return;
+        }
         float iv = this->interval();
         if (f->next < 0.f) f->next = iv;
         float pct = this->getCurrentPercent();
-        if (pct >= f->next && f->next < 100.f) {
+        if (!f->pending && pct >= f->next && f->next < 100.f) {
             f->next += iv;
-            this->askQuestion();
+            f->pending = true;
+            f->pendingT = 0.f;
+            /* avertissement : on ne coupe jamais le joueur sans prevenir */
+            auto win = CCDirector::get()->getWinSize();
+            f->warn = CCLabelBMFont::create("Question !", "bigFont.fnt");
+            f->warn->setPosition({win.width / 2, win.height - 40.f});
+            f->warn->setScale(.8f);
+            f->warn->setColor({255, 225, 80});
+            f->warn->runAction(CCRepeatForever::create(CCSequence::create(CCFadeTo::create(.2f, 120), CCFadeTo::create(.2f, 255), nullptr)));
+            this->addChild(f->warn, 1000);
         }
+        if (f->pending) {
+            f->pendingT += dt;
+            /* on attend un moment calme : au sol, apres au moins 0,8 s d'avertissement (au plus 3 s) */
+            bool calm = m_player1->m_isOnGround && !m_player1->m_isShip && !m_player1->m_isBird && !m_player1->m_isDart && !m_player1->m_isSwing;
+            if ((f->pendingT >= .8f && calm) || f->pendingT >= 3.f) {
+                f->pending = false;
+                this->hideWarn();
+                this->askQuestion();
+            }
+        }
+    }
+
+    void resumeWithCountdown() {
+        auto scene = CCScene::get();
+        auto pause = scene ? scene->getChildByType<PauseLayer>(0) : nullptr;
+        if (!scene || !pause) { if (pause) pause->onResume(nullptr); return; }
+        auto cd = QDCountdown::create([]() {
+            auto sc = CCScene::get();
+            auto p = sc ? sc->getChildByType<PauseLayer>(0) : nullptr;
+            if (p) p->onResume(nullptr);
+        });
+        if (cd) scene->addChild(cd, 1000); else pause->onResume(nullptr);
     }
 
     void askQuestion() {
@@ -195,8 +288,8 @@ class $modify(QuizPlayLayer, PlayLayer) {
         auto layer = QuizLayer::create(qi, [this](bool right) {
             auto pause = CCScene::get() ? CCScene::get()->getChildByType<PauseLayer>(0) : nullptr;
             m_fields->asking = false;
-            if (right || !Mod::get()->getSettingValue<bool>("wrong-restart")) {
-                if (pause) pause->onResume(nullptr);
+            if (right || this->afterDeathMode() || !Mod::get()->getSettingValue<bool>("wrong-restart")) {
+                this->resumeWithCountdown();
             } else {
                 if (pause) pause->onRestart(nullptr);
                 else this->resetLevel();
